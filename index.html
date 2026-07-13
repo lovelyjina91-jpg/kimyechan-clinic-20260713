@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>김예찬 오답 클리닉 — 일반동사 부정문·의문문</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; background: #f0f4f4; color: #2d3436; min-height: 100vh; display: flex; justify-content: center; padding: 20px 14px; }
+  .wrap { width: 100%; max-width: 520px; }
+  .card { background: #fff; border-radius: 16px; padding: 26px 22px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); margin-bottom: 14px; }
+  h1 { font-size: 1.25rem; color: #2e7d6e; margin-bottom: 6px; }
+  .sub { font-size: 0.88rem; color: #778; margin-bottom: 18px; line-height: 1.5; }
+  input[type=text] { width: 100%; padding: 13px; font-size: 1.05rem; border: 1.5px solid #cdd; border-radius: 10px; }
+  .btn { display: block; width: 100%; margin-top: 14px; padding: 14px; font-size: 1.05rem; font-weight: bold; color: #fff; background: #2e7d6e; border: none; border-radius: 10px; cursor: pointer; }
+  .btn:disabled { background: #b8c4c2; cursor: default; }
+  .progress { font-size: 0.85rem; color: #789; margin-bottom: 10px; }
+  .mini-rule { background: #eef6f4; border: 1.5px dashed #9fc6bd; border-radius: 10px; padding: 10px 12px; font-size: 0.86rem; line-height: 1.55; color: #275f54; margin-bottom: 14px; }
+  .qtext { font-size: 1.08rem; line-height: 1.6; margin-bottom: 6px; font-weight: bold; }
+  .qtext u { text-decoration-color: #2e7d6e; text-decoration-thickness: 2px; }
+  .hint { font-size: 0.86rem; color: #4a6fa5; margin-bottom: 14px; }
+  .choice { display: block; width: 100%; text-align: left; padding: 13px 14px; margin-bottom: 9px; font-size: 0.98rem; line-height: 1.45; background: #f6f9f8; border: 1.5px solid #dde5e3; border-radius: 10px; cursor: pointer; }
+  .choice:active { background: #e2efec; }
+  .num { color: #2e7d6e; font-weight: bold; margin-right: 6px; }
+  .score-big { font-size: 2rem; font-weight: bold; color: #2e7d6e; text-align: center; margin: 10px 0; }
+  #submit-status { text-align: center; font-size: 0.92rem; margin: 12px 0; min-height: 1.2em; }
+  .exp { background: #f6f9f8; border-left: 4px solid #2e7d6e; border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; font-size: 0.92rem; line-height: 1.6; }
+  .exp.wrong { border-left-color: #c0392b; }
+  .exp b { color: #2e7d6e; }
+  .exp.wrong b { color: #c0392b; }
+  .concept h2 { font-size: 1.12rem; color: #2e7d6e; margin-bottom: 12px; }
+  .concept .rule-box { background: #f6f9f8; border-radius: 10px; padding: 14px; margin-bottom: 10px; font-size: 0.93rem; line-height: 1.7; }
+  .concept .rule-box b { color: #2e7d6e; }
+  .concept table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-top: 8px; }
+  .concept td, .concept th { border: 1px solid #dde5e3; padding: 7px 9px; text-align: center; }
+  .concept th { background: #eef6f4; color: #275f54; }
+  .badge { display: inline-block; background: #2e7d6e; color: #fff; font-size: 0.75rem; border-radius: 6px; padding: 3px 8px; margin-bottom: 8px; }
+  .hidden { display: none; }
+  .footer { text-align: center; font-size: 0.8rem; color: #9ab; margin-top: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 시작 화면 -->
+  <div class="card" id="start-card">
+    <h1>김예찬의 오답 클리닉 💪</h1>
+    <p class="sub">일반동사 부정문·의문문 (don't / doesn't / didn't / Did) · 총 28문항<br>개념 카드를 먼저 읽고 문제를 풀어요. 규칙만 잡으면 다 맞힐 수 있어요!<br><b>이름을 입력해야 시작할 수 있어요!</b></p>
+    <input type="text" id="name-input" placeholder="이름을 입력하세요" maxlength="20" autocomplete="off">
+    <button class="btn" id="start-btn" disabled>시작하기</button>
+    <p class="footer">제공: 영핏 지나티처</p>
+  </div>
+
+  <!-- 개념 카드 화면 -->
+  <div class="card hidden concept" id="concept-card">
+    <div class="badge" id="concept-badge"></div>
+    <h2 id="concept-title"></h2>
+    <div id="concept-body"></div>
+    <button class="btn" id="concept-btn">개념 이해 완료! 문제 풀기 ✏️</button>
+  </div>
+
+  <!-- 문제 화면 -->
+  <div class="card hidden" id="quiz-card">
+    <div class="progress" id="progress"></div>
+    <div class="mini-rule" id="mini-rule"></div>
+    <div class="qtext" id="qtext"></div>
+    <div class="hint" id="qhint"></div>
+    <div id="choices"></div>
+  </div>
+
+  <!-- 결과 화면 -->
+  <div class="card hidden" id="result-card">
+    <h1>수고했어요, 예찬! 🎉</h1>
+    <div class="score-big" id="score-line"></div>
+    <div id="submit-status"></div>
+    <button class="btn" id="kakao-btn">지나티처에게 보낼 결과 복사 (카톡용)</button>
+    <div style="margin-top:20px">
+      <p class="sub" style="margin-bottom:10px">📝 전체 해설 — 정답의 근거를 꼭 읽어보세요!</p>
+      <div id="explanations"></div>
+    </div>
+    <p class="footer">제공: 영핏 지나티처</p>
+  </div>
+
+</div>
+
+<script>
+"use strict";
+
+/* ══════ 결과 자동 전송 (영핏 공통) ══════ */
+var ENGFIT_SUBMIT_URL = "https://script.google.com/macros/s/AKfycbz5IC3cEtaBGW10qZhrjwtjdtGugmcmYb4ZTHS4k-1LOqTRYzW-LfoAPyFB_ShjAqNp/exec";
+
+async function engfitSubmit(r) {
+  var body = JSON.stringify(r);
+  try {
+    var res = await fetch(ENGFIT_SUBMIT_URL, { method: "POST", body: body });
+    var j = await res.json();
+    return j.ok === true;
+  } catch (e) {
+    try {
+      await fetch(ENGFIT_SUBMIT_URL, { method: "POST", mode: "no-cors", body: body });
+      return true;
+    } catch (e2) { return false; }
+  }
+}
+
+var _engfitSent = false;
+async function engfitSubmitWithStatus(r) {
+  if (_engfitSent) return; _engfitSent = true;
+  var el = document.getElementById("submit-status");
+  el.textContent = "결과 전송 중...";
+  el.style.color = "#888";
+  var ok = await engfitSubmit(r);
+  if (ok) { el.textContent = "✓ 결과가 지나티처에게 자동 전송되었어요"; el.style.color = "#2e7d6e"; }
+  else { el.textContent = "전송이 안 됐어요 — 아래 버튼으로 복사해서 카톡으로 보내주세요!"; el.style.color = "#c0392b"; }
+}
+
+/* ══════ 섹션(개념) 데이터 ══════ */
+var SECTIONS = [
+  {
+    badge: "개념 1",
+    title: "「않는다」 vs 「않았다」 — 시제 레이더 켜기!",
+    mini: "💡 우리말 끝을 보세요! 「~않<b>는</b>다」(지금·습관) → <b>don't/doesn't</b>, 「~않<b>았</b>다」(지난 일) → <b>didn't</b>! every day/every night가 보이면 무조건 현재!",
+    body:
+      '<div class="rule-box">이번 시험에서 예찬이가 가장 많이 헷갈린 부분이에요! 부정문을 만들기 전에 <b>먼저 시제부터</b> 확인해요.<table>' +
+      '<tr><th>우리말 힌트</th><th>시제</th><th>쓰는 말</th></tr>' +
+      '<tr><td>~하지 <b>않는다</b> (늘·지금)</td><td>현재</td><td><b>don\'t / doesn\'t</b></td></tr>' +
+      '<tr><td>~하지 <b>않았다</b> (지난 일)</td><td>과거</td><td><b>didn\'t</b></td></tr>' +
+      '</table></div>' +
+      '<div class="rule-box">⚠️ <b>시험에서 틀렸던 문장들</b> — 전부 「않는다」였는데 didn\'t를 썼어요!<br>· 나는 소설들을 읽지 <b>않는다</b> → I <b>don\'t</b> read novels. (didn\'t ✗)<br>· 그녀는 자전거를 가지고 있지 <b>않다</b> → She <b>doesn\'t</b> have a bicycle. (didn\'t ✗)<br>· Mary와 Ann은 채소를 먹지 <b>않는다</b> → Mary and Ann <b>don\'t</b> eat vegetables.</div>' +
+      '<div class="rule-box">현재 부정문에서 <b>don\'t와 doesn\'t 고르는 법</b>:<table>' +
+      '<tr><th>주어</th><th>부정</th><th>예시</th></tr>' +
+      '<tr><td>I / You / We / They<br>Mary <b>and</b> Ann (두 명 이상!)</td><td><b>don\'t</b></td><td>They <b>don\'t</b> meet often.</td></tr>' +
+      '<tr><td>He / She / It / Mike (한 명·하나)</td><td><b>doesn\'t</b></td><td>Mike <b>doesn\'t</b> have many friends.</td></tr>' +
+      '</table>⭐ Cats, My feet처럼 <b>-s가 붙은 복수</b>도 don\'t예요! (Cats <b>don\'t</b> climb ○ / Cats doesn\'t ✗)</div>' +
+      '<div class="rule-box">⭐ <b>every day, every night, every morning</b> = 「매일 반복되는 일」 → 무조건 <b>현재</b>(does not/do not)!<br>A lady next door <b>does</b> not turn off the light <b>every night</b>. (did ✗ — 매일 밤 하는 일이니까!)</div>'
+  },
+  {
+    badge: "개념 2",
+    title: "didn't / Did 뒤에는 무조건 동사원형!",
+    mini: "💡 didn't와 Did가 이미 「과거」를 말해줬으니, 뒤의 동사는 <b>원래 모양(원형)</b>으로! didn\'t wrote ✗ → didn\'t <b>write</b> ○",
+    body:
+      '<div class="rule-box">과거를 나타내는 일은 <b>didn\'t(Did)가 혼자 다 해요.</b> 그래서 뒤의 동사까지 과거형으로 쓰면 과거가 두 번 — 틀린 문장이 돼요!<br>· Peter <b>didn\'t wrote</b> this book. ✗ → Peter <b>didn\'t write</b> this book. ○ (시험에서 틀린 문장!)<br>· <b>Did you went</b> to the zoo? ✗ → <b>Did you go</b> to the zoo? ○ (이것도!)</div>' +
+      '<div class="rule-box">헷갈릴 때는 이렇게 검사해요:<br>① didn\'t 또는 Did가 있나? → ② 뒤의 동사가 원형인가?<br><table>' +
+      '<tr><th>✗ 틀림</th><th>○ 맞음</th></tr>' +
+      '<tr><td>didn\'t wrote</td><td>didn\'t <b>write</b></td></tr>' +
+      '<tr><td>Did you went ~?</td><td>Did you <b>go</b> ~?</td></tr>' +
+      '<tr><td>didn\'t found</td><td>didn\'t <b>find</b></td></tr>' +
+      '<tr><td>Did she bought ~?</td><td>Did she <b>buy</b> ~?</td></tr>' +
+      '</table></div>'
+  },
+  {
+    badge: "개념 3",
+    title: "과거 의문문 — Did + 주어 + 동사원형?",
+    mini: "💡 공식: <b>Did + 주어 + 동사원형 ~?</b> yesterday(어제), last week(지난주)가 보이면 Did! 동사는 꼭 원형!",
+    body:
+      '<div class="rule-box">「~했니?」라고 지난 일을 물을 때는 문장 맨 앞에 <b>Did</b>를 붙이고, 동사는 <b>원형</b>으로 되돌려요.<br>Jane <b>bought</b> ice cream. (제인은 아이스크림을 샀다)<br>→ <b>Did</b> Jane <b>buy</b> ice cream? (샀니?) — bought가 buy로 돌아온 것 확인!</div>' +
+      '<div class="rule-box">⚠️ 시험에서 「제인은 어제 아이스크림을 샀니?」 문제에 빨간 표시가 있었죠!<br>정확한 문장을 통째로 암기: <b>Did Jane buy ice cream yesterday?</b><br>· Did 뒤 동사는 bought ✗ → <b>buy</b> ○<br>· ice cream은 두 단어! (icecream보다 <b>ice cream</b>으로 쓰는 게 정확해요)</div>' +
+      '<div class="rule-box">시간 표현이 힌트예요:<br>· <b>yesterday, last week, last night, ~ ago</b> → 과거 → <b>Did</b>로 물어보기<br>· Did he <b>watch</b> a movie yesterday? / Did you <b>know</b> the song?<br>· 대답도 과거로: Yes, he <b>did</b>. / No, he <b>didn\'t</b>.</div>'
+  },
+  {
+    badge: "개념 4",
+    title: "문장은 끝까지! — 어순 공식으로 완성하기",
+    mini: "💡 어순 공식: <b>주어 + didn\'t + 동사원형 + 목적어 + (~에게/~까지) + (시간)</b>. 중간에 멈추지 말고 끝까지 쓰기!",
+    body:
+      '<div class="rule-box">시험에서 「They didn\'t」, 「Jenny didn\'t」까지만 쓰고 멈춘 문제들이 있었어요. 아깝죠! 부정문은 이 순서로 <b>끝까지</b> 완성해요:<br><b>주어 + didn\'t + 동사원형 + 목적어 + 나머지(장소·시간)</b><br>· They didn\'t <b>play computer games last night</b>. (그들은 어젯밤 컴퓨터 게임을 하지 않았다)<br>· Jenny didn\'t <b>send an email to the teacher yesterday</b>. (제니는 어제 선생님께 이메일을 보내지 않았다)</div>' +
+      '<div class="rule-box">⚠️ 배열 문제에서 틀렸던 문장:<br>Jane didn\'t drive <b>to the drive</b>. ✗ (drive를 두 번 쓰면 안 돼요!)<br>→ Jane didn\'t drive <b>to the town</b>. ○ (마을<b>까지</b> = to the town)<br>「~까지/~에게」는 <b>to + 명사</b> 한 덩어리로 동사 뒤에 붙여요.</div>' +
+      '<div class="rule-box">순서 정리 연습:<br>· 나는 어제 엄마에게 편지를 쓰지 않았다<br>→ I didn\'t write <b>a letter</b>(무엇을) <b>to my mom</b>(누구에게) <b>yesterday</b>(언제).<br>「무엇을 → 누구에게 → 언제」 순서만 기억하면 배열 문제 끝!</div>'
+  }
+];
+
+/* ══════ 문제 데이터 (원본 오답 1문항당 유사문제 2개, 총 28문항) ══════ */
+var QUESTIONS = [
+  /* ── 개념 1: 현재 부정 don't/doesn't vs didn't ── */
+  { sec: 0, q: "나는 만화책들을 읽지 않는다.<br>I ______ read comic books.", ko: "[힌트] 「않는다」— 지금의 습관이에요!",
+    choices: ["don't", "didn't", "doesn't", "am not"], answer: "don't",
+    exp: "시험에서 「나는 소설들을 읽지 않는다」를 I didn't read라고 써서 틀렸던 바로 그 패턴이에요! 근거: 「읽지 <b>않는다</b>」는 지금·늘 그렇다는 뜻(현재) → <b>don't</b>. didn't는 「읽지 <b>않았다</b>」(과거)일 때만 써요. 주어가 I니까 doesn't도 아니고요. 그리고 read 같은 일반동사의 부정엔 am not을 쓸 수 없어요. 함께 암기: <b>I don't read novels.</b> (novels 철자도 체크 — nobles ✗)" },
+  { sec: 0, q: "나는 아침에 우유를 마시지 않는다.<br>I ______ drink milk in the morning.", ko: "[힌트] 우리말 끝이 「않는다」인지 「않았다」인지 보세요!",
+    choices: ["don't", "didn't", "doesn't", "not"], answer: "don't",
+    exp: "근거: 「마시지 <b>않는다</b>」 = 늘 그렇다는 현재의 습관 → 주어 I에는 <b>don't</b>. didn't를 고르면 「(어느 날) 마시지 않았다」는 과거 이야기가 돼버려요. 시제 레이더: 우리말 끝소리 「~는다/~다」 = 현재, 「~았다/~었다」 = 과거! 이것만 확인해도 절반은 해결돼요." },
+  { sec: 0, q: "그들은 자주 만나지 않는다.<br>They ______ often.", ko: "[힌트] 「자주(often)」까지 꼭 들어가야 완성!",
+    choices: ["don't meet", "didn't meet", "doesn't meet", "don't met"], answer: "don't meet",
+    exp: "시험에서 They didn't meet라고 쓰고 「자주」도 빠뜨려서 틀렸어요! 근거: ① 「만나지 <b>않는다</b>」 = 현재 → don't (didn't ✗) ② 주어 They는 복수 → don't (doesn't ✗) ③ don't 뒤는 동사원형 meet (met ✗). 완성 문장으로 암기: <b>They don't meet often.</b> — 문제에 「자주」가 있으면 often까지 써야 만점!" },
+  { sec: 0, q: "우리는 자주 싸우지 않는다.<br>We ______ often.", ko: "[힌트] 「않는다」 + 주어 We!",
+    choices: ["don't fight", "didn't fight", "doesn't fight", "don't fighting"], answer: "don't fight",
+    exp: "근거: 「싸우지 <b>않는다</b>」 = 현재의 습관 → We(복수)니까 <b>don't fight</b>. didn't fight는 「싸우지 않았다」(과거)가 되고, doesn't는 He/She/It 전용이라 We와 못 써요. don't 뒤에는 -ing가 아니라 <b>동사원형</b>! 패턴: <b>We/They + don't + 동사원형 + often.</b>" },
+  { sec: 0, q: "그녀는 자전거를 가지고 있지 않다.<br>She ______ a bicycle.", ko: "[힌트] 「있지 않다」= 지금! 주어는 She!",
+    choices: ["doesn't have", "didn't have", "don't have", "doesn't has"], answer: "doesn't have",
+    exp: "시험에서 She didn't have a bicycle이라고 써서 틀렸던 문제예요! 근거: ① 「가지고 있지 <b>않다</b>」 = 지금 이야기(현재) → didn't ✗ ② 주어 She는 3인칭 단수 → <b>doesn't</b> (don't ✗) ③ doesn't 뒤는 동사원형 → have (has ✗ — doesn't가 이미 -s 역할을 했으니까!). 완성: <b>She doesn't have a bicycle.</b>" },
+  { sec: 0, q: "그는 강아지를 가지고 있지 않다.<br>He ______ a dog.", ko: "[힌트] doesn't 뒤 동사 모양까지 확인!",
+    choices: ["doesn't have", "didn't have", "don't have", "doesn't had"], answer: "doesn't have",
+    exp: "근거: 「가지고 있지 <b>않다</b>」 = 현재 + 주어 He(3인칭 단수) → <b>doesn't have</b>. 검사 순서를 습관으로 만들어요: ① 시제(않는다→현재!) ② 주어(He→doesn't!) ③ 동사원형(have!). doesn't had처럼 doesn't 뒤에 과거형을 쓰면 안 돼요 — doesn't/didn't 뒤는 언제나 원형!" },
+  { sec: 0, q: "Mary와 Ann은 채소들을 먹지 않는다.<br>Mary and Ann ______ vegetables.", ko: "[힌트] Mary and Ann은 몇 명일까요?",
+    choices: ["don't eat", "doesn't eat", "didn't eat", "don't ate"], answer: "don't eat",
+    exp: "시험에서 Mary and Ann didn't eat이라고 써서 틀렸어요! 근거: ① 「먹지 <b>않는다</b>」 = 현재 (didn't ✗) ② <b>Mary and Ann = 두 명(복수) = They</b> → <b>don't</b> (doesn't ✗ — 이름이 하나면 doesn't, and로 둘이 묶이면 don't!) ③ don't 뒤는 원형 eat (ate ✗). 완성: <b>Mary and Ann don't eat vegetables.</b>" },
+  { sec: 0, q: "Tom과 Sam은 아침을 먹지 않는다.<br>Tom and Sam ______ breakfast.", ko: "[힌트] and로 묶인 주어 = 복수!",
+    choices: ["don't eat", "doesn't eat", "didn't eat", "doesn't ate"], answer: "don't eat",
+    exp: "근거: Tom and Sam은 <b>and로 묶인 두 명 → 복수 → don't</b>! 「먹지 않는다」는 현재니까 didn't도 ✗. ⭐ 꿀팁: 주어를 대명사로 바꿔보세요. Tom and Sam = <b>They</b> → They don't! / Mike 혼자 = <b>He</b> → He doesn't! 대명사로 바꾸면 don't/doesn't가 바로 보여요." },
+  { sec: 0, q: "Mike는 학교에 많은 친구들을 가지고 있지 않다.<br>Mike ______ many friends at school.", ko: "[힌트] Mike는 한 명! 시제는 현재!",
+    choices: ["doesn't have", "didn't have", "don't have", "doesn't haves"], answer: "doesn't have",
+    exp: "시험에서 Mike didn't have many friends라고 써서 틀렸던 문제! 근거: ① 「가지고 있지 <b>않다</b>」 = 지금(현재) → didn't ✗ ② Mike는 한 명 = He → <b>doesn't</b> ③ 뒤는 원형 have. 완성: <b>Mike doesn't have many friends at school.</b> (school 철자도 함께 체크 — shcool ✗ → <b>school</b> ○!)" },
+  { sec: 0, q: "Jenny는 요리할 시간이 많지 않다.<br>Jenny ______ much time for cooking.", ko: "[힌트] Jenny 한 명 + 「않다」(현재)!",
+    choices: ["doesn't have", "didn't have", "don't have", "doesn't has"], answer: "doesn't have",
+    exp: "근거: Jenny는 한 명(= She) + 「많지 <b>않다</b>」는 현재 → <b>doesn't have</b>. doesn't has는 -s가 두 번 들어간 꼴이라 틀려요 — <b>doesn't가 이미 3인칭 단수 표시를 다 했으니 동사는 원형</b>으로! 이 규칙은 didn't에서도 똑같아요 (didn't had ✗ → didn't have ○)." },
+  { sec: 0, q: "다음 중 어법상 옳은 것을 고르세요.", ko: "[힌트] 주어가 복수면 don't, 단수면 doesn't!",
+    choices: ["A lot of stores don't open early in the morning.", "Cats doesn't climb high trees.", "My grade don't go up quickly.", "Her feet doesn't become big."], answer: "A lot of stores don't open early in the morning.",
+    exp: "시험 40번에서 「Cats doesn't climb high trees」를 골라서 틀렸던 문제예요! 근거: 주어와 don't/doesn't의 짝을 맞춰야 해요. ① <b>stores(복수) + don't</b> ○ — 정답! ② Cats는 <b>복수</b>인데 doesn't ✗ → Cats <b>don't</b> ③ My grade는 <b>단수</b>인데 don't ✗ → grade <b>doesn't</b> ④ feet은 foot의 <b>복수형</b>인데 doesn't ✗ → feet <b>don't</b>. -s가 붙었거나(cats, stores) 모양이 변한 복수(feet)는 전부 don't!" },
+  { sec: 0, q: "다음 중 어법상 옳은 것을 고르세요.", ko: "[힌트] 주어를 He/She/It/They로 바꿔서 검사!",
+    choices: ["Her feet don't grow fast.", "Cats doesn't like water.", "A lot of stores doesn't open early.", "My grade don't go up quickly."], answer: "Her feet don't grow fast.",
+    exp: "근거: ① <b>feet은 복수(발 두 짝!) → don't</b> ○ — 정답! foot(한 짝)일 때만 doesn't예요. ② Cats(복수) + doesn't ✗ ③ stores(복수) + doesn't ✗ ④ My grade(단수) + don't ✗. ⭐ 검사법: 주어에 -s가 붙은 복수(cats, stores)나 특별 복수(feet, children) = <b>They</b> → don't / 단수(my grade) = <b>It</b> → doesn't!" },
+  { sec: 0, q: "옆집 아주머니는 매일 밤 불을 끄지 않는다.<br>A lady next door ______ not turn off the light every night.", ko: "[힌트] every night = 매일 반복되는 일!",
+    choices: ["does", "did", "do", "is"], answer: "does",
+    exp: "시험 144번에서 did라고 써서 틀렸던 문제예요! 근거: <b>every night(매일 밤)</b>은 「늘 반복되는 일」이라 <b>현재</b>로 써요 → did ✗. 주어 A lady(아주머니 한 명 = She)는 3인칭 단수 → do ✗, <b>does</b> ○. every day/every night/every morning이 보이면 자동으로 「현재!」라고 외치세요. 완성: <b>A lady next door does not turn off the light every night.</b>" },
+  { sec: 0, q: "내 남동생은 매일 아침 침대를 정리하지 않는다.<br>My brother ______ not make his bed every morning.", ko: "[힌트] every morning이 보이죠? 시제부터!",
+    choices: ["does", "did", "do", "will"], answer: "does",
+    exp: "근거: <b>every morning</b> = 매일 반복 → <b>현재</b>! (did ✗) 주어 My brother는 한 명(= He) → <b>does</b> (do ✗). 패턴 정리: 반복 표현(every ~) + 단수 주어 → <b>does not(doesn't)</b> + 동사원형. 시험에서 틀린 A lady 문제와 완전히 같은 구조라서, 이 문제를 맞혔다면 이제 완벽히 이해한 거예요!" },
+
+  /* ── 개념 2: didn't/Did + 동사원형 ── */
+  { sec: 1, q: "다음 중 어법상 <u>틀린</u> 것을 고르세요.", ko: "[힌트] Did 뒤의 동사 모양을 하나씩 검사!",
+    choices: ["Did you went to the zoo last Sunday?", "Does the baby have small feet?", "Did her dream come true?", "Do students study hard?"], answer: "Did you went to the zoo last Sunday?",
+    exp: "시험 121번에서 ④번(Do students study hard?)을 골라서 틀렸던 바로 그 문제예요! 근거: <b>Did 뒤에는 동사원형</b>이 와야 하는데 went(과거형)가 왔어요 → Did you <b>went</b> ✗ → Did you <b>go</b> ○. 나머지는 모두 맞아요: Does + the baby + have(원형) ○ / Did + her dream + come(원형) ○ / Do + students + study(원형) ○. 「틀린 것」을 찾을 땐 Did/Does/Do 뒤 동사가 원형인지만 하나씩 확인하면 돼요!" },
+  { sec: 1, q: "다음 중 어법상 <u>틀린</u> 것을 고르세요.", ko: "[힌트] 과거가 두 번 들어간 문장을 찾아요!",
+    choices: ["Did you ate pizza yesterday?", "Did he go fishing last week?", "Does she know the answer?", "Do they live in Busan?"], answer: "Did you ate pizza yesterday?",
+    exp: "근거: Did가 이미 과거를 표시했는데 ate(과거형)까지 오면 <b>과거가 두 번</b> → ✗! Did you <b>ate</b> ✗ → Did you <b>eat</b> ○. 나머지는 Did + go(원형) ○, Does + know(원형) ○, Do + live(원형) ○ 로 모두 규칙에 맞아요. 암기 문구: <b>「Did가 과거를 다 했다! 동사는 원형으로 쉬어라!」</b>" },
+  { sec: 1, q: "Peter는 이 책을 쓰지 않았다.<br>Peter ______ this book.", ko: "[힌트] didn't 뒤 동사 모양 조심!",
+    choices: ["didn't write", "didn't wrote", "doesn't wrote", "didn't writes"], answer: "didn't write",
+    exp: "시험 136번에서 Peter didn't wrote this book이라고 써서 틀렸던 문제예요! 근거: 「쓰지 <b>않았다</b>」 = 과거 → didn't ○, 그런데 <b>didn't 뒤에는 동사원형</b>! wrote(과거형)가 아니라 <b>write</b>를 써야 해요. didn't가 이미 과거니까 동사까지 과거로 만들면 안 돼요. 완성: <b>Peter didn't write this book.</b>" },
+  { sec: 1, q: "그녀는 그 열쇠를 찾지 않았다.<br>She ______ the key.", ko: "[힌트] find의 과거형은 found — 하지만 didn't 뒤라면?",
+    choices: ["didn't find", "didn't found", "doesn't found", "didn't finds"], answer: "didn't find",
+    exp: "근거: 「찾지 <b>않았다</b>」 = 과거 → didn't + <b>동사원형 find</b>! found는 find의 과거형이라 didn't와 같이 못 써요 (과거 두 번 ✗). 시험에서 Did you found the key?를 find로 고친 건 맞혔으니, 부정문에서도 같은 규칙이라는 것만 연결하면 돼요: <b>Did ~ 원형? / didn't + 원형!</b>" },
+
+  /* ── 개념 3: 과거 의문문 Did + 주어 + 동사원형? ── */
+  { sec: 2, q: "「Jane은 어제 아이스크림을 샀니?」<br>올바른 영어 문장을 고르세요.", ko: "[힌트] Did 뒤 동사는 원형! ice cream은 두 단어!",
+    choices: ["Did Jane buy ice cream yesterday?", "Did Jane bought ice cream yesterday?", "Does Jane buy ice cream yesterday?", "Did Jane buys ice cream yesterday?"], answer: "Did Jane buy ice cream yesterday?",
+    exp: "시험에서 두 번이나 빨간 표시를 받았던 문장이에요 — 이번에 완벽하게! 근거: ① <b>yesterday(어제)</b> = 과거 → Did (Does ✗) ② Did 뒤는 <b>동사원형 buy</b> (bought ✗, buys ✗) ③ 불필요한 단어 없이 buy 바로 뒤에 ice cream! 통째로 암기: <b>Did Jane buy ice cream yesterday?</b> (ice cream은 두 단어로 쓰는 게 정확해요!)" },
+  { sec: 2, q: "「너는 어제 그 책을 읽었니?」<br>올바른 영어 문장을 고르세요.", ko: "[힌트] 어제 = yesterday → 무엇으로 시작?",
+    choices: ["Did you read the book yesterday?", "Do you read the book yesterday?", "Did you reads the book yesterday?", "Did you reading the book yesterday?"], answer: "Did you read the book yesterday?",
+    exp: "근거: yesterday가 있으니 <b>과거 의문문 → Did</b>로 시작! (Do ✗ — Do는 현재) Did 뒤는 동사원형 read (reads ✗, reading ✗). 공식만 따라가면 돼요: <b>Did + 주어(you) + 동사원형(read) + 나머지 + ?</b> 시험 100번에서 이 유형(Did you read a book yesterday?)을 맞혔으니, 이제 어떤 동사가 와도 자신 있게!" },
+  { sec: 2, q: "그는 어제 영화를 봤니?<br>Did he ______ a movie yesterday?", ko: "[힌트] Did가 앞에 있으면 동사는?",
+    choices: ["watch", "watched", "watches", "watching"], answer: "watch",
+    exp: "근거: 문장 맨 앞에 <b>Did</b>가 이미 있으니 빈칸 동사는 <b>원형 watch</b>! watched를 넣으면 과거 표시가 두 번이라 ✗. 시험 37번에서 Did he watch a movie yesterday?를 정확히 맞혔던 것처럼, 「Did가 보이면 원형!」 반사신경을 계속 유지해요. 대답까지 세트로: <b>Yes, he did. / No, he didn't.</b>" },
+  { sec: 2, q: "너는 그 노래를 알고 있었니?<br>Did you ______ the song?", ko: "[힌트] know의 과거형 knew를 쓰고 싶겠지만...!",
+    choices: ["know", "knew", "knows", "knowing"], answer: "know",
+    exp: "근거: <b>Did가 이미 과거</b>를 표시했으니 빈칸은 <b>원형 know</b>! 「알고 있<b>었</b>니?」라는 우리말 때문에 knew(과거형)를 고르기 쉽지만, 과거 표시는 Did 하나로 충분해요. 시험 36번에서 맞혔던 문장 그대로예요: <b>Did you know the song?</b> 우리말이 과거여도 Did 뒤는 무조건 원형 — 이게 함정 포인트!" },
+
+  /* ── 개념 4: 문장 완성/배열 ── */
+  { sec: 3, q: "「그들은 어젯밤에 컴퓨터 게임들을 하지 않았다.」<br>올바른 영어 문장을 고르세요.", ko: "[힌트] 주어 + didn't + 동사원형 + 목적어 + 시간!",
+    choices: ["They didn't play computer games last night.", "They don't play computer games last night.", "They didn't played computer games last night.", "They didn't computer games play last night."], answer: "They didn't play computer games last night.",
+    exp: "시험에서 「They didn't」까지만 쓰고 멈춰서 틀렸던 문제예요 — 이제 끝까지 완성해 봐요! 근거: ① 「하지 <b>않았다</b>」 + last night = 과거 → didn't (don't ✗) ② didn't 뒤는 원형 play (played ✗) ③ 어순은 <b>didn't + play(동사) + computer games(목적어)</b> 순서 — 목적어가 동사보다 먼저 오면 ✗. 완성: <b>They didn't play computer games last night.</b>" },
+  { sec: 3, q: "「우리는 어젯밤에 TV를 보지 않았다.」<br>올바른 영어 문장을 고르세요.", ko: "[힌트] 시제 → didn't → 원형 → 어순 순서로 검사!",
+    choices: ["We didn't watch TV last night.", "We didn't watched TV last night.", "We don't watch TV last night.", "We didn't TV watch last night."], answer: "We didn't watch TV last night.",
+    exp: "근거: ① 「않<b>았</b>다」 + last night → 과거 <b>didn't</b> ② didn't 뒤 원형 <b>watch</b> (watched ✗) ③ 어순: didn't + <b>watch(동사) + TV(목적어)</b> — 「TV를 보다」라고 우리말은 목적어가 먼저지만, 영어는 <b>동사가 먼저</b>! 4단계 검사(시제→didn't→원형→어순)를 거치면 배열 문제는 절대 안 틀려요." },
+  { sec: 3, q: "「Jenny는 어제 선생님에게 이메일을 보내지 않았다.」<br>올바른 영어 문장을 고르세요.", ko: "[힌트] 무엇을(an email) → 누구에게(to the teacher) → 언제!",
+    choices: ["Jenny didn't send an email to the teacher yesterday.", "Jenny didn't send to the teacher an email yesterday.", "Jenny doesn't send an email to the teacher yesterday.", "Jenny didn't sent an email to the teacher yesterday."], answer: "Jenny didn't send an email to the teacher yesterday.",
+    exp: "시험 60번에서 「Jenny didn't」까지만 쓰고 멈췄던 문제예요! 근거: ① yesterday + 「않<b>았</b>다」 → <b>didn't</b> (doesn't ✗) ② didn't 뒤 원형 <b>send</b> (sent ✗) ③ 순서는 <b>an email(무엇을) → to the teacher(누구에게) → yesterday(언제)</b>! to the teacher를 먼저 쓰면 어색해요. 완성: <b>Jenny didn't send an email to the teacher yesterday.</b>" },
+  { sec: 3, q: "「나는 어제 엄마에게 편지를 쓰지 않았다.」<br>올바른 영어 문장을 고르세요.", ko: "[힌트] 무엇을 → 누구에게 → 언제 순서!",
+    choices: ["I didn't write a letter to my mom yesterday.", "I didn't write to my mom a letter yesterday.", "I don't write a letter to my mom yesterday.", "I didn't wrote a letter to my mom yesterday."], answer: "I didn't write a letter to my mom yesterday.",
+    exp: "근거: ① 「않<b>았</b>다」 + yesterday → <b>didn't</b> ② 원형 <b>write</b> (wrote ✗ — Peter didn't write this book과 같은 규칙!) ③ 순서: <b>a letter(무엇을) → to my mom(누구에게) → yesterday(언제)</b>. 「무엇을→누구에게→언제」 3단 공식만 기억하면 아무리 긴 문장도 순서대로 착착 완성!" },
+  { sec: 3, q: "「Jane은 마을까지 운전하지 않았다.」 [didn't, the, town, drive, to]<br>단어를 바르게 배열한 것을 고르세요.", ko: "[힌트] 「~까지」 = to + 명사 한 덩어리!",
+    choices: ["Jane didn't drive to the town.", "Jane didn't drive the town to.", "Jane didn't to drive the town.", "Jane drive didn't to the town."], answer: "Jane didn't drive to the town.",
+    exp: "시험 62번에서 「Jane didn't drive to the drive」라고 배열해서 틀렸던 문제예요 (drive를 두 번 썼어요!). 근거: 주어진 단어를 하나씩만 쓰면서 <b>Jane + didn't + drive(원형) + to the town(마을까지)</b> 순서로! 「~까지/~로」는 <b>to + the + 명사</b>를 한 덩어리로 만들어 동사 뒤에 붙여요. 142번에서 같은 문제를 다시 맞혔으니, 이제 완전히 내 것으로!" },
+  { sec: 3, q: "「그는 공원까지 걷지 않았다.」<br>올바른 영어 문장을 고르세요.", ko: "[힌트] to the park를 한 덩어리로!",
+    choices: ["He didn't walk to the park.", "He didn't walk the park to.", "He didn't to walk the park.", "He walk didn't to the park."], answer: "He didn't walk to the park.",
+    exp: "근거: <b>He + didn't + walk(원형) + to the park(공원까지)</b>. to는 「~까지」라는 뜻으로 <b>뒤에 오는 명사와 한 팀</b>이에요 — the park to처럼 to를 뒤로 보내거나, to walk처럼 동사 앞에 붙이면 ✗. Jane didn't drive to the town과 완전히 같은 구조! 이 패턴이 나오면 「didn't + 동사원형 + to + 장소」로 자동 완성하세요." }
+];
+
+/* ══════ 진행 로직 ══════ */
+var studentName = "";
+var current = 0;
+var correctCount = 0;
+var wrongNumbers = [];
+var answersLog = [];
+var startTime = 0;
+var shownSections = {};
+
+var nameInput = document.getElementById("name-input");
+var startBtn = document.getElementById("start-btn");
+nameInput.addEventListener("input", function () {
+  startBtn.disabled = nameInput.value.trim().length === 0;
+});
+startBtn.addEventListener("click", function () {
+  studentName = nameInput.value.trim();
+  if (!studentName) return;
+  startTime = Date.now();
+  document.getElementById("start-card").classList.add("hidden");
+  nextStep();
+});
+
+function nextStep() {
+  if (current >= QUESTIONS.length) { showResult(); return; }
+  var sec = QUESTIONS[current].sec;
+  if (!shownSections[sec]) {
+    shownSections[sec] = true;
+    showConcept(sec);
+  } else {
+    showQuestion();
+  }
+}
+
+function showConcept(sec) {
+  var s = SECTIONS[sec];
+  document.getElementById("quiz-card").classList.add("hidden");
+  document.getElementById("concept-badge").textContent = s.badge;
+  document.getElementById("concept-title").textContent = s.title;
+  document.getElementById("concept-body").innerHTML = s.body;
+  document.getElementById("concept-card").classList.remove("hidden");
+  window.scrollTo(0, 0);
+}
+
+document.getElementById("concept-btn").addEventListener("click", function () {
+  document.getElementById("concept-card").classList.add("hidden");
+  document.getElementById("quiz-card").classList.remove("hidden");
+  showQuestion();
+});
+
+function shuffle(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+var CIRCLED = ["①", "②", "③", "④", "⑤"];
+var currentChoices = [];
+
+function showQuestion() {
+  var q = QUESTIONS[current];
+  document.getElementById("progress").textContent = (current + 1) + " / " + QUESTIONS.length;
+  document.getElementById("mini-rule").innerHTML = SECTIONS[q.sec].mini;
+  document.getElementById("qtext").innerHTML = "Q" + (current + 1) + ". " + q.q;
+  document.getElementById("qhint").textContent = q.ko;
+  var box = document.getElementById("choices");
+  box.innerHTML = "";
+  currentChoices = shuffle(q.choices);
+  currentChoices.forEach(function (c, i) {
+    var b = document.createElement("button");
+    b.className = "choice";
+    b.innerHTML = '<span class="num">' + CIRCLED[i] + "</span>" + c;
+    b.addEventListener("click", function () { pick(c); });
+    box.appendChild(b);
+  });
+  window.scrollTo(0, 0);
+}
+
+document.addEventListener("keydown", function (e) {
+  if (document.getElementById("quiz-card").classList.contains("hidden")) return;
+  var n = parseInt(e.key, 10);
+  if (n >= 1 && n <= currentChoices.length) pick(currentChoices[n - 1]);
+});
+
+var locked = false;
+function pick(choice) {
+  if (locked) return; locked = true;
+  var q = QUESTIONS[current];
+  var ok = choice === q.answer;
+  if (ok) correctCount++;
+  else wrongNumbers.push(current + 1);
+  answersLog.push({ no: current + 1, ok: ok, chosen: choice, answer: q.answer });
+  setTimeout(function () {
+    locked = false;
+    current++;
+    nextStep();
+  }, 250);
+}
+
+function stripTags(s) { return s.replace(/<[^>]*>/g, ""); }
+
+function showResult() {
+  document.getElementById("quiz-card").classList.add("hidden");
+  document.getElementById("result-card").classList.remove("hidden");
+  document.getElementById("score-line").textContent = correctCount + " / " + QUESTIONS.length;
+
+  var expBox = document.getElementById("explanations");
+  QUESTIONS.forEach(function (q, i) {
+    var log = answersLog[i];
+    var d = document.createElement("div");
+    d.className = "exp" + (log.ok ? "" : " wrong");
+    d.innerHTML = "<b>Q" + (i + 1) + ". " + (log.ok ? "정답! 🎈" : "오답 (내 답: " + stripTags(log.chosen) + " → 정답: " + stripTags(q.answer) + ")") + "</b><br>" +
+      q.q + "<br><span style='color:#4a6fa5'>" + q.ko + "</span><br>" + q.exp;
+    expBox.appendChild(d);
+  });
+  window.scrollTo(0, 0);
+
+  engfitSubmitWithStatus({
+    quizId: "clinic-kimyechan-0713",
+    quizTitle: "김예찬 오답 클리닉 — 일반동사 부정문·의문문 (7/13)",
+    student: studentName,
+    score: correctCount,
+    total: QUESTIONS.length,
+    wrong: wrongNumbers,
+    durationSec: Math.round((Date.now() - startTime) / 1000),
+    detail: answersLog.map(function (a) { return { no: a.no, ok: a.ok, chosen: stripTags(a.chosen), answer: stripTags(a.answer) }; })
+  });
+}
+
+document.getElementById("kakao-btn").addEventListener("click", function () {
+  var msg = "[김예찬 오답 클리닉 — 일반동사 부정문·의문문]\n학생: " + studentName +
+            "\n점수: " + correctCount + "/" + QUESTIONS.length +
+            "\n틀린 문항: " + (wrongNumbers.length ? wrongNumbers.join(", ") : "없음 🎉") +
+            "\n제공: 영핏 지나티처";
+  navigator.clipboard.writeText(msg).then(function () {
+    document.getElementById("kakao-btn").textContent = "복사 완료! 카톡에 붙여넣기 하세요 ✓";
+  }).catch(function () {
+    prompt("아래 내용을 길게 눌러 복사하세요", msg);
+  });
+});
+</script>
+</body>
+</html>
